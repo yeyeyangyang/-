@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掌纹识别项目甘特图</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.85;
+            font-weight: 300;
+        }
+        
+        .person-selector {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .person-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            background: #e9ecef;
+            color: #495057;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .person-btn.active {
+            background: #4a6491;
+            color: white;
+            box-shadow: 0 4px 8px rgba(74, 100, 145, 0.3);
+        }
+        
+        .person-btn:hover:not(.active) {
+            background: #dae0e5;
+        }
+        
+        .chart-container {
+            padding: 20px;
+        }
+        
+        .person-title {
+            font-size: 22px;
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid;
+            display: inline-block;
+        }
+        
+        .person-section {
+            margin-bottom: 40px;
+            display: none;
+        }
+        
+        .person-section.active {
+            display: block;
+        }
+        
+        .chart {
+            height: 500px;
+            width: 100%;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            background: white;
+            padding: 15px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            border-radius: 3px;
+        }
+        
+        .summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #4a6491;
+        }
+        
+        .summary h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .summary-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .summary-item h4 {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .summary-item p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 14px;
+            border-top: 1px solid #eaeaea;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .chart {
+                height: 400px;
+            }
+            
+            .person-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .person-btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>掌纹识别项目甘特图</h1>
+            <div class="subtitle">多人任务进度与时间安排可视化</div>
+        </header>
+        
+        <div class="person-selector">
+            <button class="person-btn active" data-person="ye">叶阳</button>
+            <button class="person-btn" data-person="liu">刘俊康</button>
+            <button class="person-btn" data-person="li">李钰杭</button>
+            <button class="person-btn" data-person="luo">罗永涛</button>
+            <button class="person-btn" data-person="all">全部人员</button>
+        </div>
+        
+        <div class="chart-container">
+            <!-- 叶阳 -->
+            <div class="person-section active" id="ye-section">
+                <h2 class="person-title" style="color: #3498db;">叶阳的任务进度</h2>
+                <div class="chart" id="ye-chart"></div>
+            </div>
+            
+            <!-- 刘俊康 -->
+            <div class="person-section" id="liu-section">
+                <h2 class="person-title" style="color: #e74c3c;">刘俊康的任务进度</h2>
+                <div class="chart" id="liu-chart"></div>
+            </div>
+            
+            <!-- 李钰杭 -->
+            <div class="person-section" id="li-section">
+                <h2 class="person-title" style="color: #9b59b6;">李钰杭的任务进度</h2>
+                <div class="chart" id="li-chart"></div>
+            </div>
+            
+            <!-- 罗永涛 -->
+            <div class="person-section" id="luo-section">
+                <h2 class="person-title" style="color: #2ecc71;">罗永涛的任务进度</h2>
+                <div class="chart" id="luo-chart"></div>
+            </div>
+            
+            <!-- 全部人员 -->
+            <div class="person-section" id="all-section">
+                <h2 class="person-title" style="color: #2c3e50;">全部人员任务进度</h2>
+                <div class="chart" id="all-chart"></div>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #2ecc71;"></div>
+                    <span>已完成</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #f39c12;"></div>
+                    <span>进行中</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #95a5a6;"></div>
+                    <span>待开始</span>
+                </div>
+            </div>
+            
+            <div class="summary">
+                <h3>项目概览</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <h4>叶阳任务数</h4>
+                        <p>9 项</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>刘俊康任务数</h4>
+                        <p>5 项</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>李钰杭任务数</h4>
+                        <p>6 项</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>罗永涛任务数</h4>
+                        <p>5 项</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>总任务数</h4>
+                        <p>25 项</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>已完成任务</h4>
+                        <p>20 项</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>数据更新日期: 2025年11月 | 甘特图可视化</p>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化图表
+        const yeChart = echarts.init(document.getElementById('ye-chart'));
+        const liuChart = echarts.init(document.getElementById('liu-chart'));
+        const liChart = echarts.init(document.getElementById('li-chart'));
+        const luoChart = echarts.init(document.getElementById('luo-chart'));
+        const allChart = echarts.init(document.getElementById('all-chart'));
+        
+        // 叶阳的数据
+        const yeData = [
+            { name: '第一版模型确定', start: '2025-11-01', end: '2025-11-02', progress: '已完成' },
+            { name: 'Siamese模型构建', start: '2025-11-02', end: '2025-11-04', progress: '已完成' },
+            { name: 'Siamese模型训练', start: '2025-11-05', end: '2025-11-08', progress: '已完成' },
+            { name: '第二版模型确定', start: '2025-11-06', end: '2025-11-07', progress: '已完成' },
+            { name: 'ResNet-50 + Swin-T + ArcFace模型构建', start: '2025-11-08', end: '2025-11-12', progress: '已完成' },
+            { name: 'ResNet-50 + Swin-T + ArcFace模型训练', start: '2025-11-13', end: '2025-11-17', progress: '进行中' },
+            { name: '第三版模型确定', start: '2025-11-19', end: '2025-11-20', progress: '已完成' },
+            { name: 'EEPNet模型构建', start: '2025-11-20', end: '2025-11-21', progress: '已完成' },
+            { name: 'EEPNet模型训练', start: '2025-11-21', end: '2025-11-30', progress: '进行中' }
+        ];
+        
+        // 刘俊康的数据
+        const liuData = [
+            { name: '流程图设计', start: '2025-10-20', end: '2025-10-22', progress: '已完成' },
+            { name: '第一版代码构建', start: '2025-10-22', end: '2025-11-01', progress: '已完成' },
+            { name: '第二版代码构建', start: '2025-11-02', end: '2025-11-30', progress: '进行中' },
+            { name: '掌纹识别注册代码改进', start: '2025-11-12', end: '2025-11-30', progress: '进行中' },
+            { name: '掌纹识别验证代码改进', start: '2025-11-12', end: '2025-11-30', progress: '进行中' }
+        ];
+        
+        // 李钰杭的数据
+        const liData = [
+            { name: '树莓派系统安装', start: '2025-10-26', end: '2025-10-27', progress: '已完成' },
+            { name: '树莓派系统配置', start: '2025-10-28', end: '2025-10-29', progress: '已完成' },
+            { name: '树莓派虚拟环境配置', start: '2025-10-29', end: '2025-11-01', progress: '已完成' },
+            { name: '搭建环境', start: '2025-11-02', end: '2025-11-05', progress: '已完成' },
+            { name: '更换python版本', start: '2025-11-06', end: '2025-11-08', progress: '已完成' },
+            { name: '搭建环境', start: '2025-11-11', end: '2025-11-30', progress: '进行中' }
+        ];
+        
+        // 罗永涛的数据
+        const luoData = [
+            { name: '采集环境搭建与设备调试', start: '2025-10-25', end: '2025-10-27', progress: '已完成' },
+            { name: '第一批基础掌纹数据采集', start: '2025-10-28', end: '2025-11-03', progress: '已完成' },
+            { name: '图像预处理', start: '2025-11-04', end: '2025-11-06', progress: '已完成' },
+            { name: '数据集标注与格式转换', start: '2025-11-09', end: '2025-11-14', progress: '已完成' },
+            { name: 'PPT制作', start: '2025-11-15', end: '2025-11-30', progress: '进行中' }
+        ];
+        
+        // 创建甘特图配置
+        function createGanttOption(data, personName, color) {
+            // 处理数据
+            const tasks = data.map((item, index) => {
+                const startDate = new Date(item.start);
+                const endDate = new Date(item.end);
+                
+                // 根据进度设置颜色
+                let itemColor;
+                if (item.progress === '已完成') {
+                    itemColor = '#2ecc71';
+                } else if (item.progress === '进行中') {
+                    itemColor = '#f39c12';
+                } else {
+                    itemColor = '#95a5a6';
+                }
+                
+                return {
+                    name: item.name,
+                    value: [
+                        index,
+                        item.name,
+                        startDate,
+                        endDate,
+                        (endDate - startDate) / (1000 * 3600 * 24),
+                        item.progress
+                    ],
+                    itemStyle: {
+                        color: itemColor
+                    }
+                };
+            });
+            
+            // 计算日期范围
+            const allDates = data.flatMap(item => [new Date(item.start), new Date(item.end)]);
+            const minDate = new Date(Math.min(...allDates));
+            const maxDate = new Date(Math.max(...allDates));
+            
+            return {
+                tooltip: {
+                    formatter: function(params) {
+                        const data = params.value;
+                        return `
+                            <div style="font-weight: bold; margin-bottom: 5px;">${data[1]}</div>
+                            <div>开始: ${data[2].toLocaleDateString()}</div>
+                            <div>结束: ${data[3].toLocaleDateString()}</div>
+                            <div>耗时: ${data[4]} 天</div>
+                            <div>状态: ${data[5]}</div>
+                        `;
+                    }
+                },
+                grid: {
+                    left: '15%',
+                    right: '10%',
+                    bottom: '15%',
+                    top: '15%'
+                },
+                xAxis: {
+                    type: 'time',
+                    axisLabel: {
+                        formatter: function(value) {
+                            return echarts.time.format(value, '{MM}/{dd}', false);
+                        }
+                    },
+                    min: minDate,
+                    max: maxDate
+                },
+                yAxis: {
+                    data: data.map(item => item.name),
+                    axisLabel: {
+                        formatter: function(value) {
+                            // 截断长文本
+                            return value.length > 25 ? value.substring(0, 25) + '...' : value;
+                        }
+                    }
+                },
+                series: [
+                    {
+                        type: 'custom',
+                        renderItem: function(params, api) {
+                            const taskIndex = api.value(0);
+                            const start = api.coord([api.value(2), taskIndex]);
+                            const end = api.coord([api.value(3), taskIndex]);
+                            const height = api.size([0, 1])[1] * 0.4;
+                            
+                            return {
+                                type: 'rect',
+                                shape: {
+                                    x: start[0],
+                                    y: start[1] - height / 2,
+                                    width: end[0] - start[0],
+                                    height: height
+                                },
+                                style: api.style()
+                            };
+                        },
+                        encode: {
+                            x: [2, 3],
+                            y: 0
+                        },
+                        data: tasks
+                    }
+                ],
+                dataZoom: [
+                    {
+                        type: 'slider',
+                        xAxisIndex: 0,
+                        filterMode: 'weakFilter',
+                        bottom: '5%',
+                        height: 15
+                    }
+                ],
+                title: {
+                    text: `${personName} - 任务甘特图`,
+                    left: 'center',
+                    top: 10,
+                    textStyle: {
+                        color: color,
+                        fontSize: 16,
+                        fontWeight: 'bold'
+                    }
+                }
+            };
+        }
+        
+        // 创建全部人员甘特图配置
+        function createAllGanttOption() {
+            const allData = [
+                ...yeData.map(item => ({ ...item, person: '叶阳' })),
+                ...liuData.map(item => ({ ...item, person: '刘俊康' })),
+                ...liData.map(item => ({ ...item, person: '李钰杭' })),
+                ...luoData.map(item => ({ ...item, person: '罗永涛' }))
+            ];
+            
+            // 处理数据
+            const tasks = allData.map((item, index) => {
+                const startDate = new Date(item.start);
+                const endDate = new Date(item.end);
+                
+                // 根据进度设置颜色
+                let itemColor;
+                if (item.progress === '已完成') {
+                    itemColor = '#2ecc71';
+                } else if (item.progress === '进行中') {
+                    itemColor = '#f39c12';
+                } else {
+                    itemColor = '#95a5a6';
+                }
+                
+                // 根据人员设置边框颜色
+                let borderColor;
+                if (item.person === '叶阳') borderColor = '#3498db';
+                else if (item.person === '刘俊康') borderColor = '#e74c3c';
+                else if (item.person === '李钰杭') borderColor = '#9b59b6';
+                else borderColor = '#2ecc71';
+                
+                return {
+                    name: `${item.person} - ${item.name}`,
+                    value: [
+                        index,
+                        `${item.person} - ${item.name}`,
+                        startDate,
+                        endDate,
+                        (endDate - startDate) / (1000 * 3600 * 24),
+                        item.progress,
+                        item.person
+                    ],
+                    itemStyle: {
+                        color: itemColor,
+                        borderColor: borderColor,
+                        borderWidth: 2
+                    }
+                };
+            });
+            
+            // 计算日期范围
+            const allDates = allData.flatMap(item => [new Date(item.start), new Date(item.end)]);
+            const minDate = new Date(Math.min(...allDates));
+            const maxDate = new Date(Math.max(...allDates));
+            
+            return {
+                tooltip: {
+                    formatter: function(params) {
+                        const data = params.value;
+                        return `
+                            <div style="font-weight: bold; margin-bottom: 5px; color: ${data[6] === '叶阳' ? '#3498db' : data[6] === '刘俊康' ? '#e74c3c' : data[6] === '李钰杭' ? '#9b59b6' : '#2ecc71'}">${data[6]}</div>
+                            <div style="font-weight: bold; margin-bottom: 5px;">${data[1].split(' - ')[1]}</div>
+                            <div>开始: ${data[2].toLocaleDateString()}</div>
+                            <div>结束: ${data[3].toLocaleDateString()}</div>
+                            <div>耗时: ${data[4]} 天</div>
+                            <div>状态: ${data[5]}</div>
+                        `;
+                    }
+                },
+                grid: {
+                    left: '20%',
+                    right: '10%',
+                    bottom: '15%',
+                    top: '15%'
+                },
+                xAxis: {
+                    type: 'time',
+                    axisLabel: {
+                        formatter: function(value) {
+                            return echarts.time.format(value, '{MM}/{dd}', false);
+                        }
+                    },
+                    min: minDate,
+                    max: maxDate
+                },
+                yAxis: {
+                    data: allData.map(item => `${item.person} - ${item.name}`),
+                    axisLabel: {
+                        formatter: function(value) {
+                            // 截断长文本
+                            return value.length > 30 ? value.substring(0, 30) + '...' : value;
+                        }
+                    }
+                },
+                series: [
+                    {
+                        type: 'custom',
+                        renderItem: function(params, api) {
+                            const taskIndex = api.value(0);
+                            const start = api.coord([api.value(2), taskIndex]);
+                            const end = api.coord([api.value(3), taskIndex]);
+                            const height = api.size([0, 1])[1] * 0.4;
+                            
+                            return {
+                                type: 'rect',
+                                shape: {
+                                    x: start[0],
+                                    y: start[1] - height / 2,
+                                    width: end[0] - start[0],
+                                    height: height
+                                },
+                                style: api.style()
+                            };
+                        },
+                        encode: {
+                            x: [2, 3],
+                            y: 0
+                        },
+                        data: tasks
+                    }
+                ],
+                dataZoom: [
+                    {
+                        type: 'slider',
+                        xAxisIndex: 0,
+                        filterMode: 'weakFilter',
+                        bottom: '5%',
+                        height: 15
+                    }
+                ],
+                title: {
+                    text: '全部人员任务甘特图',
+                    left: 'center',
+                    top: 10,
+                    textStyle: {
+                        color: '#2c3e50',
+                        fontSize: 16,
+                        fontWeight: 'bold'
+                    }
+                }
+            };
+        }
+        
+        // 设置图表选项
+        yeChart.setOption(createGanttOption(yeData, '叶阳', '#3498db'));
+        liuChart.setOption(createGanttOption(liuData, '刘俊康', '#e74c3c'));
+        liChart.setOption(createGanttOption(liData, '李钰杭', '#9b59b6'));
+        luoChart.setOption(createGanttOption(luoData, '罗永涛', '#2ecc71'));
+        allChart.setOption(createAllGanttOption());
+        
+        // 人员选择器功能
+        const personBtns = document.querySelectorAll('.person-btn');
+        const personSections = document.querySelectorAll('.person-section');
+        
+        personBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有按钮的active类
+                personBtns.forEach(b => b.classList.remove('active'));
+                // 添加当前按钮的active类
+                this.classList.add('active');
+                
+                // 隐藏所有部分
+                personSections.forEach(section => section.classList.remove('active'));
+                
+                // 显示选中的部分
+                const person = this.getAttribute('data-person');
+                document.getElementById(`${person}-section`).classList.add('active');
+                
+                // 重新调整图表大小
+                setTimeout(() => {
+                    if (person === 'ye') yeChart.resize();
+                    else if (person === 'liu') liuChart.resize();
+                    else if (person === 'li') liChart.resize();
+                    else if (person === 'luo') luoChart.resize();
+                    else if (person === 'all') allChart.resize();
+                }, 100);
+            });
+        });
+        
+        // 响应窗口大小变化
+        window.addEventListener('resize', function() {
+            yeChart.resize();
+            liuChart.resize();
+            liChart.resize();
+            luoChart.resize();
+            allChart.resize();
+        });
+    </script>
+</body>
+</html>
